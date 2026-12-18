@@ -123,3 +123,21 @@ def test_verify_detects_count_mismatch(tmp_path: Path):
 
     errors = verify_indexes(tmp_path)
     assert any("count mismatch" in e and "linux_apps" in e for e in errors)
+
+
+def test_update_manifest_vulnerabilities_count_key(tmp_path: Path):
+    from update_manifest import update_manifest
+
+    vulns_dir = tmp_path / "vulnerabilities"
+    vulns_dir.mkdir(parents=True)
+    local_manifest = vulns_dir / "manifest.json"
+    local_manifest.write_text(
+        json.dumps({
+            "formula_count": 19,
+            "vulnerability_count": 349,
+            "updated_at": "2026-12-15T00:00:00Z",
+        })
+    )
+
+    manifest = update_manifest(tmp_path)
+    assert manifest["indexes"]["vulnerabilities"]["count"] == 349
